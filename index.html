@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0e0d">
+<style>*,*::before,*::after{box-sizing:border-box}:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Super 8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Permanent+Marker&display=swap">
+<style>
+/* One-screen camera: viewfinder takes the top two thirds, the grip deck the bottom third. Single dark look by design. */
+:root{
+  color-scheme: dark;
+  --table:#0f0e0d;
+  --body:#262422;
+  --body-hi:#353230;
+  --body-lo:#181716;
+  --metal:#b9b4aa;
+  --metal-lo:#6f6a62;
+  --engrave:#8f897f;
+  --red:#c9311c;
+  --red-lo:#7d1b0e;
+  --lamp:#ff5b2b;
+  --glass:#050505;
+  --felt:#1c1a19;
+  --f-engrave:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-hand:"Permanent Marker","Comic Sans MS","Marker Felt",cursive;
+}
+html,body{height:100%}
+body{background:var(--table);color:var(--metal);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+#cam{height:100%;max-width:560px;margin:0 auto;display:grid;grid-template-rows:2fr 1fr;
+  background:var(--body);box-shadow:0 0 0 1px #000,0 30px 80px #000}
+
+/* ---------- viewfinder ---------- */
+#top{position:relative;min-height:0;background:radial-gradient(120% 90% at 50% 40%,#151413,#0a0a09);
+  padding:14px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px))}
+#vf{position:absolute;inset:14px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  container-type:size;display:grid;place-items:center}
+#eye{position:relative;width:min(100cqw,calc(100cqh * 1.3333));aspect-ratio:4/3;max-width:100%;
+  border-radius:14px;background:var(--glass);padding:10px;
+  box-shadow:0 0 0 2px #000,0 0 0 9px #141312,0 0 0 10px #2b2826,inset 0 0 30px #000}
+#pv{display:block;width:100%;height:100%;border-radius:6px;background:#000}
+#lampv{position:absolute;right:20px;top:20px;width:7px;height:7px;border-radius:50%;background:#3a1208;box-shadow:none;transition:background .08s}
+#lampv.on{background:var(--lamp);box-shadow:0 0 8px var(--lamp)}
+#gauge{position:absolute;right:4px;top:22%;bottom:22%;width:3px;border-radius:2px;background:#1c1b1a;overflow:hidden}
+#gauge i{position:absolute;left:0;right:0;bottom:0;background:#d8d2c4;height:100%;transition:height .2s}
+#gauge.low i{background:var(--lamp)}
+
+/* ---------- film drawer ---------- */
+#bay{position:absolute;inset:0;overflow-y:auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px));
+  background:
+    radial-gradient(circle at 1px 1px,#ffffff08 1px,transparent 1.5px) 0 0/5px 5px,
+    linear-gradient(#211f1d,#161514);
+  box-shadow:inset 0 10px 30px #000,inset 0 -10px 30px #000;transition:opacity .35s}
+#bay[hidden]{display:none!important}
+.tray{display:flex;flex-wrap:wrap;gap:18px 14px;justify-content:center}
+#fresh{padding-bottom:22px;border-bottom:1px solid #ffffff10;margin-bottom:22px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cart{--b:#d8a21f;--band:#191714;--bt:#d8a21f;--t:#191714;
+  position:relative;width:74px;height:90px;
+  clip-path:polygon(0 0,72% 0,72% 9%,100% 9%,100% 100%,0 100%);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--b) 100%,#fff 12%),var(--b) 40%,color-mix(in srgb,var(--b),#000 28%));
+  border-radius:4px;transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .2s;box-shadow:inset 0 0 0 1px #00000040}
+.cart:hover{transform:translateY(-3px)}
+.cart:active{transform:translateY(1px) scale(.98)}
+.cart .band{position:absolute;left:0;right:0;top:36%;height:30%;background:var(--band);display:grid;place-items:center;
+  font:700 21px/1 var(--f-engrave);letter-spacing:.02em;color:var(--bt)}
+.cart .win{position:absolute;left:10%;top:12%;width:24%;height:15%;border-radius:2px;background:#0c0b0a;box-shadow:inset 0 1px 2px #000}
+.cart .gate{position:absolute;right:8%;bottom:7%;width:30%;height:13%;background:#0c0b0a;border-radius:1px}
+.cart .seal{position:absolute;left:-6%;bottom:16%;width:112%;height:9px;background:#e9e2cf;transform:rotate(-14deg);opacity:.92}
+.cart .mark{position:absolute;left:8%;bottom:6%;font:22px/1 var(--f-hand);color:#f3eee4;transform:rotate(-8deg);text-shadow:0 1px 0 #0006}
+.cart.done{filter:saturate(.7) brightness(.85)}
+.cart.flyin{transform:translateY(-60vh) scale(.6);opacity:0;transition:transform .45s cubic-bezier(.5,0,.8,.3),opacity .45s}
+.reel{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--body-hi);
+  box-shadow:inset 0 1px 0 #ffffff14,0 2px 4px #000}
+.reel svg{width:18px;height:18px}
+
+/* ---------- deck ---------- */
+#deck{position:relative;min-height:0;display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:8px;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));
+  background:
+    radial-gradient(circle at 1px 1px,#00000059 1px,transparent 1.6px) 0 0/4px 4px,
+    linear-gradient(#2c2a27,#1f1d1b);
+  border-top:2px solid #0b0a09;box-shadow:inset 0 1px 0 #ffffff10}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;height:100%}
+
+/* footage counter */
+#counter{position:relative;width:64px;height:min(92px,42%);min-height:62px;border-radius:7px;overflow:hidden;background:#0e0d0c;
+  box-shadow:inset 0 2px 6px #000,0 0 0 3px #111,0 0 0 4px #3a3734}
+#tape{position:absolute;left:0;right:0;top:50%;will-change:transform}
+#tape .ft{height:9px;position:relative}
+#tape .ft::before{content:"";position:absolute;right:6px;top:0;width:8px;height:1px;background:#d9d3c5;opacity:.7}
+#tape .ft.five::before{width:14px;opacity:1}
+#tape .ft.five span{position:absolute;left:9px;top:-8px;font:600 17px/1 var(--f-engrave);color:#ece6d8}
+#tape .ft.end::before,#tape .ft.end span{background:var(--lamp);color:var(--lamp)}
+#tape .redzone{height:40px;background:repeating-linear-gradient(135deg,var(--red) 0 4px,#0e0d0c 4px 8px)}
+#hair{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--lamp);box-shadow:0 0 4px var(--lamp)}
+#counter::after{content:"";position:absolute;inset:0;background:linear-gradient(#000c,transparent 30%,transparent 70%,#000c);pointer-events:none}
+
+.pair{display:flex;align-items:center;gap:10px}
+#cwin{width:40px;height:26px;border-radius:4px;background:#0c0b0a;box-shadow:inset 0 1px 4px #000,0 0 0 2px #111,0 0 0 3px #3a3734;overflow:hidden;position:relative}
+#cwin i{position:absolute;inset:0;background:var(--b,#0c0b0a)}
+#cwin i::after{content:"";position:absolute;left:0;right:0;top:34%;height:34%;background:var(--band,transparent)}
+.knob{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:repeating-conic-gradient(from 0deg,#46423d 0 6deg,#2c2926 6deg 12deg);
+  box-shadow:0 2px 5px #000,inset 0 1px 0 #ffffff20}
+.knob span{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4a4641,#25221f);display:grid;place-items:center}
+.knob svg{width:14px;height:14px;stroke:var(--metal);fill:none;stroke-width:2}
+.knob:active span{transform:scale(.94)}
+
+/* trigger */
+#trigger{position:relative;width:min(112px,30vw,72%);aspect-ratio:1;max-width:100%;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#141312 0 58%,#2f2c29 59% 63%,#0d0c0b 64% 100%);
+  display:grid;place-items:center;box-shadow:0 4px 10px #000,inset 0 1px 0 #ffffff14}
+#trigger i{width:72%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 42% 34%,#ec5a3e,var(--red) 45%,var(--red-lo) 100%);
+  box-shadow:0 5px 0 #4a0f07,0 7px 12px #000,inset 0 -3px 6px #0005,inset 0 2px 2px #ffffff30;transition:transform .06s,box-shadow .06s}
+#trigger i::after{content:"";display:block;width:100%;height:100%;border-radius:50%;
+  background:repeating-radial-gradient(circle,transparent 0 5px,#00000018 5px 6px)}
+#trigger.down i{transform:translateY(4px);box-shadow:0 1px 0 #4a0f07,0 2px 4px #000,inset 0 3px 6px #0006}
+#trigger:disabled{cursor:default}
+#trigger:disabled i{filter:saturate(.35) brightness(.6)}
+
+/* lock lever */
+#lock{width:46px;height:20px;border-radius:10px;background:#0e0d0c;position:relative;box-shadow:inset 0 1px 4px #000,0 0 0 1px #3a3734}
+#lock::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:16px;border-radius:8px;
+  background:linear-gradient(#d0cbc1,#7f7a72);box-shadow:0 1px 2px #000;transition:left .15s}
+#lock.on::after{left:22px;background:linear-gradient(#ff8a63,#b8321b)}
+
+/* rocker + fps slide */
+#zoom{display:flex;width:84px;height:32px;border-radius:16px;overflow:hidden;background:#151413;box-shadow:0 2px 4px #000,0 0 0 1px #3a3734}
+#zoom button{flex:1;display:grid;place-items:center;background:linear-gradient(#3b3834,#24221f)}
+#zoom button:active{background:linear-gradient(#24221f,#3b3834)}
+#zoom button+button{border-left:1px solid #0d0c0b}
+#zoom svg{fill:var(--metal)}
+#fps{position:relative;width:84px;height:32px;border-radius:5px;background:#0e0d0c;box-shadow:inset 0 1px 4px #000,0 0 0 1px #3a3734;
+  display:flex;justify-content:space-between;align-items:center;padding:0 9px;font:600 15px/1 var(--f-engrave);color:var(--engrave)}
+#fps b{position:absolute;top:50%;left:36px;width:12px;height:22px;margin-top:-11px;border-radius:2px;
+  background:repeating-linear-gradient(0deg,#d4cfc5 0 2px,#8a857c 2px 4px);box-shadow:0 1px 3px #000;transition:transform .15s;transform:translateX(-7px)}
+#fps.f24 b{transform:translateX(7px)}
+#fps span{transition:color .15s}
+#fps:not(.f24) span:first-of-type,#fps.f24 span:last-of-type{color:#ece6d8}
+
+/* ---------- projector ---------- */
+#proj{position:fixed;inset:0;z-index:20;background:radial-gradient(90% 70% at 50% 40%,#1a1816,#050505);display:grid;grid-template-rows:1fr auto;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#screen{container-type:size;display:grid;place-items:center;min-height:0}
+#pc{width:min(100cqw,calc(100cqh * 1.3333));aspect-ratio:4/3;max-width:100%;display:block;background:#000;
+  box-shadow:0 0 60px #ffe7b80f,0 0 0 1px #000}
+#pbar{display:flex;justify-content:center;align-items:center;gap:22px;padding-top:16px}
+.pb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--body-hi);
+  box-shadow:0 3px 8px #000,inset 0 1px 0 #ffffff18;position:relative}
+.pb svg{width:22px;height:22px;stroke:var(--metal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pb.solid svg{fill:var(--metal);stroke:none}
+.pb:active{transform:translateY(1px)}
+#psave{background:conic-gradient(var(--lamp) calc(var(--p,0)*1turn),var(--body-hi) 0)}
+#psave::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--body-hi)}
+#psave svg{position:relative}
+#psave.busy svg{animation:pulse 1s ease-in-out infinite}
+#pdel.armed{background:var(--red)}
+#pdel.armed svg{stroke:#fff}
+#reelspin{width:22px;height:22px;opacity:.5}
+#reelspin.spin{animation:spin .9s linear infinite;opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#reelspin.spin,#psave.busy svg{animation:none}.cart,.cart.flyin{transition:none}}
+.sink{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+</style>
+
+<div id="cam">
+  <section id="top">
+    <div id="vf" hidden>
+      <div id="eye"><canvas id="pv"></canvas><div id="lampv"></div><div id="gauge"><i></i></div></div>
+    </div>
+    <div id="bay">
+      <div class="tray" id="fresh"></div>
+      <div class="tray" id="shot"></div>
+    </div>
+  </section>
+  <section id="deck">
+    <div class="col">
+      <div id="counter"><div id="tape"></div><div id="hair"></div></div>
+      <div class="pair">
+        <div id="cwin"><i></i></div>
+        <button class="knob" id="eject" aria-label="Eject"><span><svg viewBox="0 0 24 24"><path d="M6 15h12L12 7z" fill="currentColor" stroke="none" style="color:var(--metal)"/><path d="M6 19h12"/></svg></span></button>
+      </div>
+    </div>
+    <div class="col">
+      <button id="trigger" aria-label="Run" disabled><i></i></button>
+      <button id="lock" aria-label="Run lock"></button>
+    </div>
+    <div class="col">
+      <div id="zoom"><button id="zout" aria-label="Wide"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5l6-4v8z"/></svg></button><button id="zin" aria-label="Tele"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M14 7L4 0v14z"/></svg></button></div>
+      <button id="fps" aria-label="Frame rate"><b></b><span>18</span><span>24</span></button>
+      <button class="knob" id="flip" aria-label="Switch lens"><span><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button>
+    </div>
+  </section>
+</div>
+
+<div id="proj" hidden>
+  <div id="screen"><canvas id="pc"></canvas></div>
+  <div id="pbar">
+    <button class="pb" id="pback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="pb solid" id="pplay" aria-label="Play"><svg viewBox="0 0 24 24" id="pplayi"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <svg id="reelspin" viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.5" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><circle cx="6.5" cy="12" r="2.2"/><circle cx="17.5" cy="12" r="2.2"/></svg>
+    <button class="pb" id="psave" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+    <button class="pb" id="pdel" aria-label="Discard"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+  </div>
+</div>
+
+<input type="file" id="clipin" accept="video/*" capture="environment" hidden>
+<video id="live" class="sink" muted playsinline autoplay></video>
+<video id="clip" class="sink" muted playsinline></video>
+
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const MAXF = 3600;            // 50 ft × 72 frames/ft
+const CW = 480, CH = 360;     // stored frame size
+
+const STOCKS = {
+  r40:  {print:"40",   b:"#d8a21f", band:"#191714", bt:"#d8a21f", sat:1.34, con:.62, gain:[1.08,1.0,.86], lift:[.035,.012,.03], grain:.075, hal:.5,  bw:0},
+  r100: {print:"100",  b:"#e6e0d2", band:"#2b6c8c", bt:"#f2eee6", sat:1.14, con:.5,  gain:[.96,1.0,1.08], lift:[.0,.02,.055],  grain:.065, hal:.32, bw:0},
+  n200: {print:"200T", b:"#9b2e21", band:"#e8d8b6", bt:"#9b2e21", sat:.94,  con:.3,  gain:[1.06,.99,.9],  lift:[.05,.06,.075], grain:.12,  hal:.65, bw:0},
+  bw:   {print:"200",  b:"#1d1c1b", band:"#e2ddd3", bt:"#1d1c1b", sat:0,    con:.68, gain:[1,1,1],        lift:[.025,.025,.025],grain:.13, hal:.14, bw:1},
+};
+
+/* ---------------- storage ---------------- */
+const DB = (() => {
+  let p = null, mem = null;
+  const memStore = () => mem || (mem = {carts:new Map(), frames:new Map()});
+  function open(){
+    if (!p) p = new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open("super8-camera", 1);
+        r.onupgradeneeded = () => { const d = r.result; d.createObjectStore("carts", {keyPath:"id"}); d.createObjectStore("frames"); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      } catch (e) { rej(e); }
+    }).catch(() => null);
+    return p;
+  }
+  const key = (cid, i) => cid + "/" + String(i).padStart(5, "0");
+  function run(store, mode, fn){
+    return open().then(d => {
+      if (!d) return fn(null);
+      return new Promise((res, rej) => {
+        let out;
+        try {
+          const t = d.transaction(store, mode);
+          const req = fn(t.objectStore(store));
+          t.oncomplete = () => res(req && "result" in req ? req.result : out);
+          t.onerror = () => rej(t.error);
+        } catch (e) { rej(e); }
+      });
+    });
+  }
+  return {
+    async putCart(c){ const rec = {...c}; return run("carts","readwrite", s => s ? s.put(rec) : memStore().carts.set(c.id, rec)).catch(()=>{}); },
+    async carts(){ return run("carts","readonly", s => s ? s.getAll() : null).then(r => r || [...memStore().carts.values()]).catch(() => [...memStore().carts.values()]); },
+    async putFrame(cid, i, v){ return run("frames","readwrite", s => s ? s.put(v, key(cid,i)) : memStore().frames.set(key(cid,i), v)).catch(()=>{ memStore().frames.set(key(cid,i), v); }); },
+    async frames(cid){
+      const d = await open();
+      const fromMem = () => [...memStore().frames.entries()].filter(([k]) => k.startsWith(cid + "/")).sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1]);
+      if (!d) return fromMem();
+      return new Promise(res => {
+        const out = [];
+        try {
+          const t = d.transaction("frames","readonly");
+          const c = t.objectStore("frames").openCursor(IDBKeyRange.bound(cid + "/", cid + "/￿"));
+          c.onsuccess = () => { const cur = c.result; if (cur) { out.push(cur.value); cur.continue(); } };
+          t.oncomplete = () => res(out.length ? out : fromMem());
+          t.onerror = () => res(fromMem());
+        } catch (e) { res(fromMem()); }
+      });
+    },
+    async del(cid){
+      if (mem) { mem.carts.delete(cid); for (const k of [...mem.frames.keys()]) if (k.startsWith(cid + "/")) mem.frames.delete(k); }
+      await run("frames","readwrite", s => s && s.delete(IDBKeyRange.bound(cid + "/", cid + "/￿"))).catch(()=>{});
+      await run("carts","readwrite", s => s && s.delete(cid)).catch(()=>{});
+    }
+  };
+})();
+const ls = { get(k,d){ try { const v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+/* ---------------- film renderer (WebGL) ---------------- */
+const VS = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
+const FS = `
+precision highp float;
+varying vec2 v;
+uniform sampler2D u_tex;
+uniform vec2 u_res,u_src,u_weave,u_scr,u_leak;
+uniform float u_seed,u_exp,u_flash,u_sat,u_con,u_grain,u_hal,u_bw;
+uniform vec3 u_gain,u_lift;
+uniform vec3 u_dust[4];
+float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+vec3 tx(vec2 uv){return texture2D(u_tex,vec2(uv.x,1.-uv.y)).rgb;}
+void main(){
+  vec2 uv=v;
+  vec2 s=(uv-.5)*.975+.5+u_weave;
+  vec2 px=1./u_src;
+  vec3 c=tx(s)*.36+(tx(s+vec2(px.x,0.))+tx(s-vec2(px.x,0.))+tx(s+vec2(0.,px.y))+tx(s-vec2(0.,px.y)))*.16;
+  vec3 hs=vec3(0.);
+  for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*px*6.5;hs+=max(vec3(0.),tx(s+o)-.6);}
+  hs/=8.;
+  c*=u_exp;
+  float l=dot(c,vec3(.299,.587,.114));
+  c=clamp(mix(vec3(l),c,u_sat),0.,1.);
+  c=mix(c,c*c*(3.-2.*c),u_con);
+  c=c*u_gain+u_lift*(1.-c);
+  float hl=dot(hs,vec3(.33));
+  c+=u_hal*(hs.r*vec3(1.,.32,.1)+hl*vec3(.35,.12,.04));
+  if(u_bw>.5){float y=dot(c,vec3(.3,.59,.11));y=mix(y,y*y*(3.-2.*y),.35);c=vec3(y)*vec3(1.,.985,.955);}
+  float lk=1.-smoothstep(0.,1.15,distance(uv,u_leak));
+  c=mix(c,vec3(1.,.74,.42)*(.8+.35*lk),u_flash*(.45+.55*lk));
+  vec2 gp=gl_FragCoord.xy/(u_res.y/330.);
+  float g=(vn(gp*.95+u_seed*17.31)*.65+vn(gp*1.9+u_seed*7.13+3.1)*.35)-.5;
+  float lum=dot(c,vec3(.3,.59,.11));
+  float gm=u_grain*1.7*(.55+1.8*lum*(1.-lum));
+  if(u_bw>.5){c+=g*gm*1.25;}
+  else{float gr=vn(gp*1.25+u_seed*3.7+9.)-.5;float gb=vn(gp*1.05+u_seed*5.3+19.)-.5;c+=vec3(g,g*.6+gr*.4,g*.45+gb*.55)*gm;}
+  vec2 asp=vec2(u_res.x/u_res.y,1.);
+  for(int i=0;i<4;i++){vec3 d=u_dust[i];if(d.z>0.){vec2 q=(uv-d.xy)*asp;q.y*=1.+.9*fract(d.x*37.);
+    float r=length(q);c*=mix(1.,.06,1.-smoothstep(d.z*.55,d.z,r));}}
+  if(u_scr.y>0.){float sx=abs(uv.x-u_scr.x-.0025*sin(uv.y*8.+u_seed));c=mix(c,vec3(.93,.9,.82),u_scr.y*(1.-smoothstep(0.,1.4/u_res.x,sx)));}
+  vec2 q=uv-.5;c*=1.-dot(q,q)*.95;
+  vec2 qq=abs(q*asp)-(vec2(.5*asp.x,.5)-vec2(.022,.03))+.05;
+  float rr=length(max(qq,0.))+min(max(qq.x,qq.y),0.)-.05;
+  c*=1.-smoothstep(-.004,.004,rr);
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
+}`;
+
+class Film {
+  constructor(canvas){
+    this.c = canvas;
+    const gl = this.gl = canvas.getContext("webgl", {preserveDrawingBuffer:true, antialias:false, alpha:false});
+    if (!gl) { this.ctx2d = canvas.getContext("2d"); return; }
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+    const pr = this.pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, val] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER, gl.LINEAR],[gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+    this.u = {};
+    for (const n of ["u_res","u_src","u_weave","u_scr","u_leak","u_seed","u_exp","u_flash","u_sat","u_con","u_grain","u_hal","u_bw","u_gain","u_lift","u_dust"]) this.u[n] = gl.getUniformLocation(pr, n === "u_dust" ? "u_dust[0]" : n);
+  }
+  draw(src, sw, sh, st, p){
+    const gl = this.gl;
+    if (!gl) { this.ctx2d.drawImage(src, 0, 0, this.c.width, this.c.height); return; }
+    gl.viewport(0, 0, this.c.width, this.c.height);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); } catch (e) {}
+    const u = this.u;
+    gl.uniform2f(u.u_res, this.c.width, this.c.height); gl.uniform2f(u.u_src, sw, sh);
+    gl.uniform2f(u.u_weave, p.wx, p.wy); gl.uniform2f(u.u_scr, p.sx, p.sa); gl.uniform2f(u.u_leak, p.lx, p.ly);
+    gl.uniform1f(u.u_seed, p.seed); gl.uniform1f(u.u_exp, p.exp); gl.uniform1f(u.u_flash, p.flash);
+    gl.uniform1f(u.u_sat, st.sat); gl.uniform1f(u.u_con, st.con); gl.uniform1f(u.u_grain, st.grain); gl.uniform1f(u.u_hal, st.hal); gl.uniform1f(u.u_bw, st.bw);
+    gl.uniform3fv(u.u_gain, st.gain); gl.uniform3fv(u.u_lift, st.lift); gl.uniform3fv(u.u_dust, p.dust);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// Per-frame mechanics: gate weave, exposure flicker, start-of-take flash, dust, scratches.
+function frameParams(seed, i, fi, take, isEnd, leader){
+  const r = rng(seed * 7919 + i * 104729 + 17);
+  const p = {};
+  p.wx = (Math.sin(i * .21 + seed) * .55 + (r() - .5)) * .0016;
+  p.wy = (Math.sin(i * .13 + seed * .7) * .5 + (r() - .5)) * .0026 + (r() < .025 ? (r() - .5) * .012 : 0);
+  p.exp = 1 + (r() - .5) * .075 + Math.sin(i * .9) * .015;
+  p.seed = (i * 0.6180339 + seed * 0.001) % 97;
+  const fl = [.92, .6, .28, .1];
+  p.flash = fi < fl.length ? fl[fi] : 0;
+  if (isEnd) p.flash = Math.max(p.flash, .32);
+  if (leader) p.flash = .82 + r() * .18;
+  p.lx = r(); p.ly = r() < .5 ? -.1 : 1.1;
+  const d = [];
+  const dustRate = leader ? .5 : .16;
+  for (let k = 0; k < 4; k++) { if (r() < dustRate) d.push(r(), r(), .0025 + r() * r() * .014); else d.push(0, 0, 0); }
+  p.dust = new Float32Array(d);
+  const tr = rng(seed * 31 + take * 977);
+  if (tr() < .32) { p.sx = tr(); p.sa = r() < .8 ? .18 + r() * .25 : 0; } else { p.sx = 0; p.sa = 0; }
+  return p;
+}
+
+/* ---------------- state ---------------- */
+const pv = $("pv"), live = $("live"), clip = $("clip");
+const cap = document.createElement("canvas"); cap.width = CW; cap.height = CH;
+const cx = cap.getContext("2d", {willReadFrequently:false});
+const blank = document.createElement("canvas"); blank.width = 8; blank.height = 6;
+{ const b = blank.getContext("2d"); b.fillStyle = "#3a3633"; b.fillRect(0,0,8,6); }
+const film = new Film(pv);
+
+let carts = [], cart = null, running = false, locked = false, takeFrame = 0, tick = 0;
+let fps = +ls.get("s8fps", "18") === 24 ? 24 : 18;
+let facing = ls.get("s8facing", "environment");
+let stream = null, noCam = false, clipOn = false;
+let zoom = 1, zdir = 0, lastSave = 0;
+
+/* ---------------- sound ---------------- */
+let ac = null, motor = null;
+function audio(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; }
+function noiseBuf(a){ const b = a.createBuffer(1, a.sampleRate, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function click(v = .25){
+  const a = audio(); if (!a) return;
+  const s = a.createBufferSource(); s.buffer = noiseBuf(a);
+  const f = a.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 2200;
+  const g = a.createGain(); const t = a.currentTime;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .04);
+  s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + .05);
+}
+function motorOn(){
+  const a = audio(); if (!a || motor) return;
+  const t = a.currentTime;
+  const out = a.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.32, t + .12); out.connect(a.destination);
+  const n = a.createBufferSource(); n.buffer = noiseBuf(a); n.loop = true;
+  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = .9;
+  const claw = a.createGain(); claw.gain.value = .25;
+  const lfo = a.createOscillator(); lfo.type = "square"; lfo.frequency.value = fps;
+  const depth = a.createGain(); depth.gain.value = .22; lfo.connect(depth).connect(claw.gain);
+  n.connect(bp).connect(claw).connect(out);
+  const hum = a.createOscillator(); hum.type = "sawtooth"; hum.frequency.value = fps * 5;
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 400;
+  const hg = a.createGain(); hg.gain.value = .09; hum.connect(lp).connect(hg).connect(out);
+  n.start(); lfo.start(); hum.start();
+  motor = {out, nodes:[n, lfo, hum]};
+}
+function motorOff(){
+  if (!motor || !ac) return;
+  const m = motor; motor = null; const t = ac.currentTime;
+  m.out.gain.cancelScheduledValues(t); m.out.gain.setValueAtTime(m.out.gain.value, t); m.out.gain.linearRampToValueAtTime(0, t + .18);
+  m.nodes.forEach(x => { try { x.stop(t + .2); } catch (e) {} });
+}
+
+/* ---------------- camera ---------------- */
+async function startCamera(){
+  stopCamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { noCam = true; return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}, width:{ideal:1280}, height:{ideal:960}}, audio:false});
+    live.srcObject = stream; await live.play().catch(()=>{});
+    noCam = false;
+  } catch (e) { noCam = true; }
+}
+function stopCamera(){ if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } live.srcObject = null; }
+
+function drawCrop(){
+  const src = clipOn ? clip : live;
+  const vw = src.videoWidth, vh = src.videoHeight;
+  if (!vw || (!clipOn && !stream)) { cx.fillStyle = "#0b0a0a"; cx.fillRect(0, 0, CW, CH); return; }
+  let sw = Math.min(vw, vh * 4 / 3), sh = sw * 3 / 4;
+  sw /= zoom; sh /= zoom;
+  cx.drawImage(src, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, CW, CH);
+}
+
+/* ---------------- UI: counter, window, drawer ---------------- */
+const tape = $("tape");
+(() => {
+  let h = "";
+  for (let f = 0; f <= 50; f++) h += `<div class="ft${f % 5 === 0 ? " five" : ""}${f >= 45 ? " end" : ""}">${f % 5 === 0 ? `<span>${f}</span>` : ""}</div>`;
+  tape.innerHTML = h + '<div class="redzone"></div>';
+})();
+function setCounter(frames){
+  const ft = frames / 72;
+  tape.style.transform = `translateY(${-(ft * 9) - 0.5}px)`;
+  const left = 1 - frames / MAXF;
+  $("gauge").firstElementChild.style.height = (left * 100).toFixed(1) + "%";
+  $("gauge").classList.toggle("low", left < .1);
+}
+function cartEl(c, stockKey){
+  const st = STOCKS[stockKey];
+  const el = document.createElement("button");
+  el.className = "cart";
+  el.style.setProperty("--b", st.b); el.style.setProperty("--band", st.band); el.style.setProperty("--bt", st.bt);
+  el.innerHTML = `<div class="win"></div><div class="band"></div><div class="gate"></div>`;
+  el.querySelector(".band").textContent = st.print;
+  if (!c) { const s = document.createElement("div"); s.className = "seal"; el.appendChild(s); }
+  else {
+    const m = document.createElement("div"); m.className = "mark"; m.textContent = Math.min(50, Math.round(c.frames / 72)); el.appendChild(m);
+    if (c.frames >= MAXF) el.classList.add("done");
+  }
+  el.setAttribute("aria-label", st.print);
+  return el;
+}
+const reelSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#b9b4aa" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="12" cy="17.4" r="2.2"/><circle cx="6.6" cy="12" r="2.2"/><circle cx="17.4" cy="12" r="2.2"/></svg>';
+function renderDrawer(){
+  const fresh = $("fresh"), shot = $("shot");
+  fresh.innerHTML = ""; shot.innerHTML = "";
+  for (const k of Object.keys(STOCKS)) {
+    const el = cartEl(null, k);
+    el.addEventListener("click", () => { click(); load({id:"c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), stock:k, frames:0, takes:0, seed:(Math.random() * 1e6) | 0, created:Date.now()}, el); });
+    const s = document.createElement("div"); s.className = "slot"; s.appendChild(el); fresh.appendChild(s);
+  }
+  const used = carts.filter(c => c.frames > 0).sort((a, b) => b.created - a.created);
+  $("fresh").style.borderBottom = used.length ? "" : "0";
+  for (const c of used) {
+    const el = cartEl(c, c.stock);
+    el.addEventListener("click", () => { click(); if (c.frames >= MAXF) openProjector(c); else load(c, el); });
+    const r = document.createElement("button"); r.className = "reel"; r.innerHTML = reelSVG; r.setAttribute("aria-label", "Project");
+    r.addEventListener("click", () => { click(); openProjector(c); });
+    const s = document.createElement("div"); s.className = "slot"; s.append(el, r); shot.appendChild(s);
+  }
+}
+function setWindow(){
+  const i = $("cwin").firstElementChild;
+  if (cart) { const st = STOCKS[cart.stock]; i.style.setProperty("--b", st.b); i.style.setProperty("--band", st.band); }
+  else { i.style.removeProperty("--b"); i.style.removeProperty("--band"); }
+}
+
+/* ---------------- load / eject ---------------- */
+async function load(c, el){
+  if (cart) return;
+  if (el) { el.classList.add("flyin"); await new Promise(r => setTimeout(r, 380)); }
+  cart = c;
+  if (!carts.includes(c)) carts.push(c);
+  $("bay").hidden = true; $("vf").hidden = false;
+  $("trigger").disabled = false;
+  setWindow(); setCounter(cart.frames); sizePreview();
+  click(.4);
+  await startCamera();
+  $("clipin").setAttribute("capture", facing === "user" ? "user" : "environment");
+}
+async function eject(){
+  if (!cart) return;
+  stopRun(); locked = false; $("lock").classList.remove("on");
+  click(.45);
+  const c = cart; cart = null;
+  if (c.frames === 0) { carts = carts.filter(x => x !== c); DB.del(c.id); } else await DB.putCart(c);
+  stopCamera(); clipOn = false; clip.pause();
+  $("vf").hidden = true; $("bay").hidden = false; $("trigger").disabled = true;
+  setWindow(); setCounter(0); renderDrawer();
+}
+
+/* ---------------- running ---------------- */
+function startRun(){
+  if (!cart || running || cart.frames >= MAXF) return;
+  running = true; takeFrame = 0; cart.takes++;
+  $("trigger").classList.add("down"); $("lampv").classList.add("on");
+  motorOn(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+}
+function stopRun(){
+  if (!running) return;
+  running = false;
+  $("trigger").classList.remove("down"); $("lampv").classList.remove("on");
+  motorOff();
+  if (clipOn) { clipOn = false; clip.pause(); }
+  if (cart) DB.putCart(cart);
+}
+function recordFrame(){
+  const c = cart, i = c.frames, fi = takeFrame++, t = c.takes, d = 1 / fps;
+  cap.toBlob(b => { if (b) DB.putFrame(c.id, i, {b, fi, t, d}); }, "image/jpeg", .82);
+  c.frames++;
+}
+
+/* ---------------- main loop ---------------- */
+let acc = 0, last = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(.25, (now - last) / 1000); last = now;
+  if (zdir) zoom = Math.max(1, Math.min(3, zoom * Math.exp(zdir * dt * .9)));
+  if (!cart || $("vf").hidden) return;
+  acc += dt;
+  const iv = 1 / fps;
+  if (acc < iv) return;
+  acc = acc > iv * 3 ? 0 : acc - iv;
+  tick++;
+  drawCrop();
+  const st = STOCKS[cart.stock];
+  let p;
+  if (running) {
+    p = frameParams(cart.seed, cart.frames, takeFrame, cart.takes, false, false);
+    recordFrame();
+    setCounter(cart.frames);
+    if (now - lastSave > 2000) { lastSave = now; DB.putCart(cart); }
+    if (cart.frames >= MAXF) { stopRun(); locked = false; $("lock").classList.remove("on"); }
+  } else {
+    p = frameParams(cart.seed + 3, tick, 99, 0, false, false);
+  }
+  film.draw(cap, CW, CH, st, p);
+}
+requestAnimationFrame(loop);
+
+function sizePreview(){
+  const r = pv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  let w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (w > 1280) { h = Math.round(h * 1280 / w); w = 1280; }
+  if (w > 0 && h > 0 && (pv.width !== w || pv.height !== h)) { pv.width = w; pv.height = h; }
+}
+new ResizeObserver(sizePreview).observe(pv);
+
+/* ---------------- controls ---------------- */
+const trig = $("trigger");
+trig.addEventListener("pointerdown", e => {
+  if (!cart || noCam) return;
+  e.preventDefault(); audio();
+  try { trig.setPointerCapture(e.pointerId); } catch (_) {}
+  if (locked) { locked = false; $("lock").classList.remove("on"); stopRun(); return; }
+  startRun();
+});
+const release = () => { if (!noCam && !locked) stopRun(); };
+trig.addEventListener("pointerup", release);
+trig.addEventListener("pointercancel", release);
+trig.addEventListener("contextmenu", e => e.preventDefault());
+trig.addEventListener("click", () => {
+  if (!cart || !noCam) return;
+  audio();
+  if (running) { stopRun(); return; }
+  if (cart.frames < MAXF) $("clipin").click();
+});
+$("clipin").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f || !cart) return;
+  if (clip.src) URL.revokeObjectURL(clip.src);
+  clip.src = URL.createObjectURL(f);
+  try { await clip.play(); } catch (_) { return; }
+  clipOn = true; startRun();
+});
+clip.addEventListener("ended", () => { if (clipOn) stopRun(); });
+
+$("lock").addEventListener("click", () => {
+  if (!cart) return;
+  click(.3);
+  if (noCam) { trig.click(); return; }
+  locked = !locked; $("lock").classList.toggle("on", locked);
+  if (locked) startRun(); else stopRun();
+});
+$("eject").addEventListener("click", eject);
+const fpsBtn = $("fps");
+fpsBtn.classList.toggle("f24", fps === 24);
+fpsBtn.addEventListener("click", () => {
+  if (running) return;
+  fps = fps === 18 ? 24 : 18; ls.set("s8fps", fps);
+  fpsBtn.classList.toggle("f24", fps === 24); click(.35);
+});
+$("flip").addEventListener("click", async () => {
+  if (running) return;
+  click(.3);
+  facing = facing === "user" ? "environment" : "user"; ls.set("s8facing", facing);
+  $("clipin").setAttribute("capture", facing === "user" ? "user" : "environment");
+  if (cart && !noCam) await startCamera();
+});
+for (const [id, dir] of [["zin", 1], ["zout", -1]]) {
+  const b = $(id);
+  b.addEventListener("pointerdown", e => { e.preventDefault(); zdir = dir; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+  for (const ev of ["pointerup", "pointercancel"]) b.addEventListener(ev, () => { zdir = 0; });
+}
+document.addEventListener("keydown", e => {
+  if (!$("proj").hidden) return;
+  if (e.code === "Space" && !e.repeat && cart && !noCam) { e.preventDefault(); audio(); startRun(); }
+});
+document.addEventListener("keyup", e => { if (e.code === "Space" && !locked && !noCam) stopRun(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { stopRun(); locked = false; $("lock").classList.remove("on"); } });
+
+/* ---------------- projection & export ---------------- */
+function buildSeq(frames){
+  const seq = [];
+  for (let k = 0; k < 20; k++) seq.push({leader:true, d:1/18, fi:99, t:0});
+  frames.forEach((f, k) => seq.push({...f, end: !frames[k + 1] || frames[k + 1].t !== f.t}));
+  for (let k = 0; k < 14; k++) seq.push({leader:true, d:1/18, fi:99, t:0});
+  return seq;
+}
+function renderSeq(fl, c, seq, k, src){
+  const f = seq[k];
+  const p = frameParams(c.seed, k, f.fi, f.t, !!f.end, !!f.leader);
+  if (f.leader) fl.draw(blank, 8, 6, STOCKS[c.stock], p);
+  else fl.draw(src, src.width || CW, src.height || CH, STOCKS[c.stock], p);
+}
+
+const pc = $("pc"); const pfilm = new Film(pc);
+let projCart = null, pseq = [], pIdx = 0, playing = false, pTimer = 0, pNext = 0, bcache = new Map(), exporting = false;
+function sizeProj(){
+  const r = pc.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  let w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (w > 1440) { h = Math.round(h * 1440 / w); w = 1440; }
+  if (w > 0 && h > 0) { pc.width = w; pc.height = h; }
+}
+new ResizeObserver(() => { sizeProj(); if (projCart && !playing) drawP(pIdx); }).observe(pc);
+function bmp(k){
+  const f = pseq[k]; if (!f || f.leader) return Promise.resolve(null);
+  if (!bcache.has(k)) bcache.set(k, createImageBitmap(f.b).catch(() => null));
+  return bcache.get(k);
+}
+async function drawP(k){
+  const src = await bmp(k);
+  if (!pseq[k]) return;
+  if (!pseq[k].leader && !src) return;
+  renderSeq(pfilm, projCart, pseq, k, src);
+}
+function setPlayIcon(){
+  $("pplayi").innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  $("reelspin").classList.toggle("spin", playing);
+}
+async function step(){
+  if (!playing) return;
+  const k = pIdx;
+  for (let j = 1; j <= 8; j++) bmp(k + j);
+  await drawP(k);
+  for (const [kk, pr] of bcache) if (kk < k - 1) { bcache.delete(kk); pr.then(b => b && b.close && b.close()); }
+  pNext += pseq[k].d * 1000;
+  pIdx++;
+  if (pIdx >= pseq.length) { playing = false; pIdx = 0; setPlayIcon(); motorOff(); return; }
+  pTimer = setTimeout(step, Math.max(0, pNext - performance.now()));
+}
+function play(){ if (playing || !pseq.length) return; playing = true; pNext = performance.now(); setPlayIcon(); fpsMotor(); step(); }
+function pause(){ playing = false; clearTimeout(pTimer); setPlayIcon(); motorOff(); }
+function fpsMotor(){ motorOn(); }
+async function openProjector(c){
+  if (cart) return;
+  projCart = c; $("proj").hidden = false; sizeProj();
+  disarm();
+  const ctx = pc.getContext("webgl"); if (ctx) { ctx.clearColor(0,0,0,1); ctx.clear(ctx.COLOR_BUFFER_BIT); }
+  const frames = await DB.frames(c.id);
+  if (projCart !== c) return;
+  pseq = buildSeq(frames); pIdx = 0; bcache.clear();
+  audio(); play();
+}
+function closeProjector(){
+  pause(); projCart = null; pseq = []; bcache.clear(); $("proj").hidden = true; disarm();
+}
+$("pback").addEventListener("click", () => { click(); closeProjector(); });
+$("pplay").addEventListener("click", () => { click(.3); playing ? pause() : play(); });
+let armT = 0;
+function disarm(){ clearTimeout(armT); $("pdel").classList.remove("armed"); }
+$("pdel").addEventListener("click", async () => {
+  const b = $("pdel");
+  if (!b.classList.contains("armed")) { b.classList.add("armed"); click(.3); armT = setTimeout(disarm, 3000); return; }
+  disarm(); const c = projCart; closeProjector();
+  carts = carts.filter(x => x !== c); await DB.del(c.id); renderDrawer();
+});
+
+async function saveBlob(blob, name){
+  let d = null;
+  try { if (window.claude && window.claude.use) d = await window.claude.use("downloads"); } catch (e) { d = null; }
+  if (d) { try { await d.save({filename:name, data:blob}); } catch (e) { console.warn(e); } return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+async function exportFilm(c, prog){
+  const frames = await DB.frames(c.id);
+  const seq = buildSeq(frames);
+  const W = 960, H = 720;
+  const can = document.createElement("canvas"); can.width = W; can.height = H;
+  const fl = new Film(can);
+  if (window.VideoEncoder && window.VideoFrame && window.Mp4Muxer) {
+    try { return await encodeMp4(c, seq, can, fl, W, H, prog); } catch (e) { console.warn("mp4 export fell back", e); }
+  }
+  return encodeRealtime(c, seq, can, fl, prog);
+}
+async function encodeMp4(c, seq, can, fl, W, H, prog){
+  const cfg = {codec:"avc1.42001f", width:W, height:H, bitrate:8e6, framerate:18};
+  let ok = (await VideoEncoder.isConfigSupported(cfg)).supported;
+  if (!ok) { cfg.codec = "avc1.4d0028"; ok = (await VideoEncoder.isConfigSupported(cfg)).supported; }
+  if (!ok) throw new Error("no h264");
+  const muxer = new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc", width:W, height:H}, fastStart:"in-memory"});
+  let err = null;
+  const enc = new VideoEncoder({output:(ch, m) => muxer.addVideoChunk(ch, m), error:e => { err = e; }});
+  enc.configure(cfg);
+  let ts = 0;
+  for (let k = 0; k < seq.length; k++) {
+    const f = seq[k];
+    const src = f.leader ? null : await createImageBitmap(f.b);
+    renderSeq(fl, c, seq, k, src);
+    if (src && src.close) src.close();
+    const dur = Math.round(f.d * 1e6);
+    const vf = new VideoFrame(can, {timestamp:ts, duration:dur});
+    enc.encode(vf, {keyFrame: k % 36 === 0});
+    vf.close(); ts += dur;
+    while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
+    if (err) throw err;
+    if (k % 6 === 0) { prog(k / seq.length); await new Promise(r => setTimeout(r, 0)); }
+  }
+  await enc.flush(); if (err) throw err;
+  muxer.finalize(); enc.close();
+  return {blob:new Blob([muxer.target.buffer], {type:"video/mp4"}), ext:"mp4"};
+}
+function encodeRealtime(c, seq, can, fl, prog){
+  return new Promise(async (res, rej) => {
+    const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    const mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported(t)) : null;
+    if (!mime || !can.captureStream) return rej(new Error("no recorder"));
+    const stream = can.captureStream(30);
+    const rec = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:8e6});
+    const chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => res({blob:new Blob(chunks, {type:mime.split(";")[0]}), ext: mime.includes("mp4") ? "mp4" : "webm"});
+    renderSeq(fl, c, seq, 0, null);
+    rec.start();
+    let t = performance.now();
+    for (let k = 0; k < seq.length; k++) {
+      const f = seq[k];
+      const src = f.leader ? null : await createImageBitmap(f.b);
+      renderSeq(fl, c, seq, k, src);
+      if (src && src.close) src.close();
+      t += f.d * 1000;
+      await new Promise(r => setTimeout(r, Math.max(0, t - performance.now())));
+      if (k % 6 === 0) prog(k / seq.length);
+    }
+    rec.stop();
+  });
+}
+$("psave").addEventListener("click", async () => {
+  if (exporting || !projCart) return;
+  const c = projCart, b = $("psave");
+  exporting = true; b.classList.add("busy"); click(.3);
+  try {
+    const out = await exportFilm(c, p => b.style.setProperty("--p", p.toFixed(3)));
+    b.style.setProperty("--p", 1);
+    const d = new Date(c.created);
+    const name = `super8-${STOCKS[c.stock].print.toLowerCase()}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.${out.ext}`;
+    await saveBlob(out.blob, name);
+  } catch (e) { console.error(e); }
+  exporting = false; b.classList.remove("busy"); setTimeout(() => b.style.setProperty("--p", 0), 600);
+});
+
+/* ---------------- boot ---------------- */
+(async () => {
+  carts = (await DB.carts()) || [];
+  renderDrawer(); setCounter(0); setWindow();
+})();
+window.__s8 = {get cart(){ return cart; }, get carts(){ return carts; }, get noCam(){ return noCam; }};
+})();
+</script>
+
+</body>
+</html>
