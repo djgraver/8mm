@@ -159,15 +159,49 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 #fps:not(.f24) span:first-of-type,#fps.f24 span:last-of-type{color:#ece6d8}
 
 /* ---------- viewing deck ---------- */
-#proj{position:fixed;inset:0;z-index:20;background:var(--table);display:flex;justify-content:center}
-#machine{width:100%;max-width:560px;height:100%;display:grid;grid-template-rows:auto auto;align-content:center;gap:14px;
-  padding:14px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+#proj{position:fixed;inset:0;z-index:20;background:#1d1916;overflow:hidden;--deskTop:62%}
+#room{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 45% at 16% 4%,#ffd9a022,transparent 70%),
+    repeating-linear-gradient(90deg,#ffffff03 0 2px,transparent 2px 5px),linear-gradient(#2a2420,#1c1815)}
+#desk{position:absolute;left:0;right:0;top:var(--deskTop);bottom:0;
+  background:
+    radial-gradient(70% 70% at 20% 0%,#ffcf8a26,transparent 70%),
+    linear-gradient(#00000059,transparent 26%),
+    repeating-linear-gradient(177deg,transparent 0 6px,#0000001c 6px 7px,transparent 7px 17px,#ffffff09 17px 18px),
+    repeating-linear-gradient(182deg,transparent 0 29px,#2b150a55 29px 31px,transparent 31px 53px),
+    linear-gradient(#6d462a,#4a2e1a 70%,#3b2414);
+  box-shadow:inset 0 2px 0 #8c5e39,inset 0 4px 0 #2a1508}
+#lamp,#stack{display:none;position:absolute}
+@media (min-width:860px){
+  #lamp{display:block;width:170px;left:calc(50% - 470px);top:calc(var(--deskTop) - 232px)}
+  #stack{display:block;left:calc(50% + 300px);top:calc(var(--deskTop) - 70px)}
+}
+#stack .cart{position:absolute;transform-origin:50% 100%;box-shadow:0 6px 10px #0008}
+#stage{position:relative;height:100%;display:grid;grid-template-rows:minmax(10px,1fr) auto minmax(150px,1fr);justify-items:center;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+#unit{position:relative;width:min(100%,520px);align-self:end}
+#unit::before{content:"";position:absolute;left:-5%;right:-5%;bottom:-18px;height:40px;background:radial-gradient(closest-side,#000d,transparent);z-index:-1}
+.foot{position:absolute;bottom:-7px;width:36px;height:8px;background:#121110;border-radius:0 0 4px 4px}
+.foot.l{left:7%}.foot.r{right:7%}
+#lid{height:14px;margin:0 6px;border-radius:5px 5px 0 0;transform:perspective(160px) rotateX(38deg);transform-origin:bottom;
+  background:repeating-linear-gradient(90deg,transparent 0 30%,#0000 30%),linear-gradient(#e6e2da,#bdb9b0);box-shadow:inset 0 1px 0 #fff}
+#lid::after{content:"";position:absolute;left:58%;right:8%;top:4px;height:6px;background:repeating-linear-gradient(90deg,#2a2826 0 2px,transparent 2px 6px);opacity:.6}
+#machine{position:relative;display:grid;gap:12px;padding:12px 12px 14px;border-radius:2px 2px 6px 6px;
   background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 3px),linear-gradient(180deg,#cdc9c1,#a7a39b);
-  box-shadow:0 0 0 1px #000,0 30px 80px #000}
+  box-shadow:inset 0 -4px 0 #8a857c,inset 0 1px 0 #fff9,0 0 0 1px #3b3833}
+#clutter{position:relative;width:100%;max-width:760px;height:100%;pointer-events:none}
+#clutter > *{position:absolute;filter:drop-shadow(0 6px 6px #0009)}
+#cl-reel{width:min(150px,36vw);left:0;top:26%}
+#cl-strip{width:min(220px,52vw);left:14%;top:8%;filter:none}
+#cl-mug{width:min(84px,21vw);right:2%;top:12%}
+#cl-pencil{width:min(200px,48vw);left:34%;bottom:12%;transform:rotate(-9deg)}
+#cl-cable{width:min(160px,40vw);right:0;top:-6px;filter:none}
+#cl-carts{left:36%;top:14%;width:120px;height:100px;filter:none}
+#cl-carts .cart{position:absolute;transform-origin:50% 50%;box-shadow:0 8px 10px #0009}
 #hood{min-height:0;display:grid;background:#0c0c0b;border-radius:12px;padding:12px;
   box-shadow:inset 0 0 0 2px #000,inset 0 10px 26px #000,0 1px 0 #ffffff80}
 #screen{display:grid;place-items:center;min-height:0}
-#scr{position:relative;width:min(100%,calc((100dvh - 330px) * 1.3333));aspect-ratio:4/3;max-width:100%;border-radius:4px;overflow:hidden;background:#000}
+#scr{position:relative;width:min(100%,calc((62dvh - 200px) * 1.3333));aspect-ratio:4/3;max-width:100%;border-radius:4px;overflow:hidden;background:#000}
 #pc{display:block;width:100%;height:100%}
 #scr::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(60% 55% at 50% 48%,#fff3dc14,transparent 70%),repeating-linear-gradient(90deg,#00000014 0 1px,transparent 1px 3px)}
@@ -240,6 +274,23 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 </div>
 
 <div id="proj" hidden>
+  <div id="room">
+    <div id="desk"></div>
+    <svg id="lamp" viewBox="0 0 170 240" fill="none">
+      <ellipse cx="60" cy="232" rx="48" ry="7" fill="#000" opacity=".5"/>
+      <path d="M22 230a38 9 0 0 1 76 0z" fill="#1b1a19"/><rect x="22" y="226" width="76" height="6" rx="3" fill="#2a2826"/>
+      <path d="M60 226L40 120L110 52" stroke="#2c2a27" stroke-width="7" stroke-linecap="round"/>
+      <path d="M60 226L40 120L110 52" stroke="#4a4642" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="40" cy="120" r="7" fill="#3a3734"/><circle cx="110" cy="52" r="7" fill="#3a3734"/>
+      <path d="M96 40l52 30-22 34-52-30z" fill="#7a2418"/><path d="M126 104l22-34 10 22a8 8 0 0 1-3 10l-14 8a8 8 0 0 1-10-3z" fill="#5c190f"/>
+      <ellipse cx="142" cy="96" rx="10" ry="5" transform="rotate(-58 142 96)" fill="#ffe7b0"/>
+    </svg>
+    <div id="stack"></div>
+  </div>
+  <div id="stage">
+  <div></div>
+  <div id="unit">
+  <div id="lid"></div>
   <div id="machine">
     <div id="hood"><div id="screen"><div id="scr"><canvas id="pc"></canvas></div></div></div>
     <div id="front">
@@ -258,6 +309,38 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
         <button class="key" id="pej" aria-label="Eject"><svg viewBox="0 0 22 14"><path d="M11 0l8 8H3zM3 10h16v4H3z"/></svg></button>
       </div>
     </div>
+  </div>
+  <i class="foot l"></i><i class="foot r"></i>
+  </div>
+  <div id="clutter">
+    <svg id="cl-cable" viewBox="0 0 160 120"><path d="M10 0C20 40 60 30 90 50S130 100 162 96" stroke="#0e0d0c" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M10 0C20 40 60 30 90 50S130 100 162 96" stroke="#ffffff22" stroke-width="1.5" fill="none" transform="translate(-1 -1.5)"/></svg>
+    <svg id="cl-strip" viewBox="0 0 220 120"><path d="M30 92C70 120 120 40 160 54S210 110 150 112" stroke="#3a2416" stroke-opacity=".85" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M30 92C70 120 120 40 160 54S210 110 150 112" stroke="#e8d9b8" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 5" fill="none" transform="translate(0 -3)"/></svg>
+    <svg id="cl-reel" viewBox="0 0 150 76">
+      <ellipse cx="75" cy="40" rx="70" ry="30" fill="#000" opacity=".25"/>
+      <ellipse cx="75" cy="36" rx="68" ry="28" fill="#c4bfb5"/><ellipse cx="75" cy="34" rx="68" ry="28" fill="#d7d2c8"/>
+      <ellipse cx="75" cy="34" rx="50" ry="20.5" fill="#3a2517"/>
+      <ellipse cx="75" cy="34" rx="40" ry="16.4" fill="none" stroke="#5b3d26" stroke-width=".8"/>
+      <ellipse cx="75" cy="34" rx="28" ry="11.5" fill="none" stroke="#5b3d26" stroke-width=".8"/>
+      <ellipse cx="75" cy="34" rx="15" ry="6.2" fill="#9b968c"/><ellipse cx="75" cy="33.5" rx="5" ry="2.1" fill="#3a3734"/>
+      <path d="M22 26a56 22 0 0 1 22-11l6 6a46 17 0 0 0-17 8z" fill="#2a2826" opacity=".55"/>
+      <path d="M128 42a56 22 0 0 1-22 11l-6-6a46 17 0 0 0 17-8z" fill="#2a2826" opacity=".55"/>
+    </svg>
+    <div id="cl-carts"></div>
+    <svg id="cl-mug" viewBox="0 0 84 100">
+      <defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#bfb6a6"/><stop offset=".35" stop-color="#f1ebdf"/><stop offset="1" stop-color="#a59c8c"/></linearGradient></defs>
+      <path d="M64 36c18 0 18 30 0 30" stroke="#cfc6b6" stroke-width="7" fill="none"/>
+      <path d="M6 20v64a32 10 0 0 0 64 0V20z" fill="url(#mg)"/>
+      <path d="M6 58v8a32 10 0 0 0 64 0v-8a32 10 0 0 1-64 0z" fill="#9b3a26"/>
+      <ellipse cx="38" cy="20" rx="32" ry="10" fill="#e5ddcf"/>
+      <ellipse cx="38" cy="21.5" rx="27.5" ry="7.5" fill="#2b170d"/>
+      <ellipse cx="31" cy="20" rx="9" ry="2" fill="#ffffff22"/>
+    </svg>
+    <svg id="cl-pencil" viewBox="0 0 200 18">
+      <path d="M28 2h150v14H28z" fill="#d9a62a"/><path d="M28 2h150v5H28z" fill="#f0c24a"/><path d="M28 12h150v4H28z" fill="#a87d18"/>
+      <path d="M28 2L4 9l24 7z" fill="#e2c49a"/><path d="M4 9l8-2.3v4.6z" fill="#2b2a28"/>
+      <path d="M178 1h10v16h-10z" fill="#b9b4aa"/><path d="M188 1h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-8z" fill="#d77a7a"/>
+    </svg>
+  </div>
   </div>
 </div>
 
@@ -815,7 +898,7 @@ function transport(m){
 }
 async function openProjector(c){
   if (cart) return;
-  projCart = c; $("proj").hidden = false; sizeProj(); disarm();
+  projCart = c; $("proj").hidden = false; dressDesk(c); layoutDesk(); sizeProj(); disarm();
   const sc = $("slotcart"), st = STOCKS[c.stock];
   sc.style.setProperty("--b", st.b); sc.style.setProperty("--band", st.band);
   sc.classList.remove("in"); requestAnimationFrame(() => requestAnimationFrame(() => sc.classList.add("in")));
@@ -826,6 +909,27 @@ async function openProjector(c){
   pseq = buildSeq(frames); pIdx = 0; bcache.clear();
   audio(); click(.45);
   setTimeout(() => { if (projCart === c && mode === "stop") transport("play"); }, 550);
+}
+function layoutDesk(){
+  const u = $("unit"); if (!u || $("proj").hidden) return;
+  const r = u.getBoundingClientRect();
+  $("proj").style.setProperty("--deskTop", Math.round(r.bottom - Math.min(64, r.height * .14)) + "px");
+}
+new ResizeObserver(layoutDesk).observe($("unit"));
+window.addEventListener("resize", layoutDesk);
+function deskCart(stock, x, y, rot, sc){
+  const st = STOCKS[stock], el = document.createElement("div");
+  el.className = "cart"; el.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${rot}deg) scale(${sc})`;
+  el.style.setProperty("--b", st.b); el.style.setProperty("--band", st.band); el.style.setProperty("--bt", st.bt);
+  el.innerHTML = '<div class="win"></div><div class="band"></div><div class="gate"></div>';
+  el.querySelector(".band").textContent = st.print;
+  return el;
+}
+function dressDesk(c){
+  const others = carts.filter(x => x !== c && x.frames > 0).map(x => x.stock);
+  const pick = k => others[k] || ["bw", "r40", "r100", "n200"][k % 4];
+  $("cl-carts").replaceChildren(deskCart(pick(0), 0, 0, -16, .62), deskCart(pick(1), 34, 14, 11, .62));
+  $("stack").replaceChildren(deskCart(pick(2), 0, -8, -4, .7), deskCart(pick(3), 18, -2, 7, .7));
 }
 function closeProjector(){
   transport("stop"); mode = "stop"; projCart = null; pseq = []; bcache.clear();
