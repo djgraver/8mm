@@ -4,13 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f0e0d">
+<title>Super 8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Super 8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Permanent Marker";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/permanent-marker-latin-400-normal.woff2) format("woff2")}
+</style>
 <style>*,*::before,*::after{box-sizing:border-box}:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Super 8</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Permanent+Marker&display=swap">
 <style>
 /* One-screen camera: viewfinder takes the top two thirds, the grip deck the bottom third. Single dark look by design. */
 :root{
@@ -235,6 +247,12 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 .key.rec.busy::after{content:"";position:absolute;top:6px;right:7px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:blink .7s steps(2,jump-none) infinite}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.key.rec.busy::after{animation:none}#slotcart{transition:none}.cart,.cart.flyin{transition:none}}
+#upd{position:absolute;z-index:3;top:5px;right:max(14px,env(safe-area-inset-right,0px));
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#ffb067,#d9621f 60%,#7a2c0b);
+  box-shadow:0 0 0 2px #111,0 0 14px #ff8a3d,0 3px 6px #000;animation:updpulse 1.6s ease-in-out infinite}
+#upd svg{width:12px;height:12px;fill:none;stroke:#2a1205;stroke-width:2.4;stroke-linecap:round}
+@keyframes updpulse{50%{box-shadow:0 0 0 2px #111,0 0 4px #ff8a3d,0 3px 6px #000}}
+@media (prefers-reduced-motion:reduce){#upd{animation:none}}
 .sink{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 </style>
 
@@ -249,6 +267,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
     </div>
   </section>
   <section id="deck">
+    <button id="upd" hidden aria-label="Update"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
     <span class="eng brandv">SUPER 8</span>
     <div class="col">
       <div class="cwrap"><div id="counter"><div id="tape"></div><div id="hair"></div></div><span class="eng ftv">FT</span></div>
@@ -348,7 +367,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 <video id="live" class="sink" muted playsinline autoplay></video>
 <video id="clip" class="sink" muted playsinline></video>
 
-<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
 <script>
 (() => {
 "use strict";
@@ -658,16 +677,26 @@ function renderDrawer(){
   fresh.innerHTML = ""; shot.innerHTML = "";
   for (const k of Object.keys(STOCKS)) {
     const el = cartEl(null, k);
-    el.addEventListener("click", () => { click(); load({id:"c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), stock:k, frames:0, takes:0, seed:(Math.random() * 1e6) | 0, created:Date.now()}, el); });
+    el.addEventListener("click", () => {
+      if (cart || projCart) return;
+      click();
+      const c = {id:"c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), stock:k, frames:0, takes:0, seed:(Math.random() * 1e6) | 0, created:Date.now()};
+      carts.push(c); Nav.push({view:"camera", id:c.id}); load(c, el);
+    });
     const s = document.createElement("div"); s.className = "slot"; s.appendChild(el); fresh.appendChild(s);
   }
   const used = carts.filter(c => c.frames > 0).sort((a, b) => b.created - a.created);
   $("fresh").style.borderBottom = used.length ? "" : "0";
   for (const c of used) {
     const el = cartEl(c, c.stock);
-    el.addEventListener("click", () => { click(); if (c.frames >= MAXF) openProjector(c); else load(c, el); });
+    el.addEventListener("click", () => {
+      if (cart || projCart) return;
+      click();
+      if (c.frames >= MAXF) { Nav.push({view:"deck", id:c.id}); openProjector(c); }
+      else { Nav.push({view:"camera", id:c.id}); load(c, el); }
+    });
     const r = document.createElement("button"); r.className = "reel"; r.innerHTML = reelSVG; r.setAttribute("aria-label", "Project");
-    r.addEventListener("click", () => { click(); openProjector(c); });
+    r.addEventListener("click", () => { if (cart || projCart) return; click(); Nav.push({view:"deck", id:c.id}); openProjector(c); });
     const s = document.createElement("div"); s.className = "slot"; s.append(el, r); shot.appendChild(s);
   }
 }
@@ -681,6 +710,7 @@ function setWindow(){
 async function load(c, el){
   if (cart) return;
   if (el) { el.classList.add("flyin"); await new Promise(r => setTimeout(r, 380)); }
+  if (cart || Nav.parse().id !== c.id) { if (el) el.classList.remove("flyin"); return; }
   cart = c;
   if (!carts.includes(c)) carts.push(c);
   $("bay").hidden = true; $("vf").hidden = false;
@@ -795,7 +825,7 @@ $("lock").addEventListener("click", () => {
   locked = !locked; $("lock").classList.toggle("on", locked);
   if (locked) startRun(); else stopRun();
 });
-$("eject").addEventListener("click", eject);
+$("eject").addEventListener("click", () => { if (cart) Nav.back(); });
 const filtBtn = $("filt");
 filtBtn.classList.toggle("out", filterOut);
 filtBtn.addEventListener("click", () => { filterOut = !filterOut; ls.set("s8filt", filterOut ? "1" : "0"); filtBtn.classList.toggle("out", filterOut); click(.3); });
@@ -939,15 +969,16 @@ $("prew").addEventListener("click", () => { click(.35); transport("rew"); });
 $("pplay").addEventListener("click", () => { click(.35); transport("play"); });
 $("pstop").addEventListener("click", () => { click(.35); transport("stop"); });
 $("pff").addEventListener("click", () => { click(.35); transport("ff"); });
-$("pej").addEventListener("click", () => { if (exporting) return; click(.5); closeProjector(); });
+$("pej").addEventListener("click", () => { if (exporting || !projCart) return; click(.5); Nav.back(); });
 let armT = 0;
 function disarm(){ clearTimeout(armT); $("perase").classList.remove("armed"); }
 $("perase").addEventListener("click", async () => {
   if (exporting || !projCart) return;
   const b = $("perase");
   if (!b.classList.contains("armed")) { b.classList.add("armed"); click(.3); armT = setTimeout(disarm, 3000); return; }
-  disarm(); const c = projCart; closeProjector();
+  disarm(); const c = projCart;
   carts = carts.filter(x => x !== c); await DB.del(c.id); renderDrawer();
+  Nav.back();
 });
 
 async function saveBlob(blob, name){
@@ -1035,12 +1066,67 @@ $("prec").addEventListener("click", async () => {
   exporting = false; b.classList.remove("busy", "down"); if (projCart === c) setCount(pIdx);
 });
 
+/* ---------------- routing ---------------- */
+// Hash routes: #/ (drawer), #/camera/<roll>, #/deck/<roll>. Every screen change is a history entry;
+// popstate renders whatever the address now says, so Back steps through screens without reloading.
+var Nav = {
+  parse(h){ const m = /^#\/(camera|deck)\/([\w-]+)$/.exec(h == null ? location.hash : h); return m ? {view:m[1], id:m[2]} : {view:"drawer", id:null}; },
+  hash(r){ return r.view === "drawer" ? "#/" : "#/" + r.view + "/" + r.id; },
+  depth(){ return (history.state && history.state.s8) || 0; },
+  push(r){ const h = this.hash(r); if (location.hash === h) return; history.pushState({s8:this.depth() + 1}, "", h); },
+  replace(r){ const h = this.hash(r); if (location.hash !== h || !history.state) history.replaceState({s8:this.depth()}, "", h); },
+  back(){ if (this.depth() > 0) history.back(); else { this.replace({view:"drawer"}); applyRoute(); } }
+};
+let routeQ = Promise.resolve();
+function applyRoute(){ routeQ = routeQ.then(applyRouteNow).catch(e => console.error(e)); return routeQ; }
+async function applyRouteNow(){
+  const r = Nav.parse();
+  if (projCart && (r.view !== "deck" || projCart.id !== r.id)) closeProjector();
+  if (cart && (r.view !== "camera" || cart.id !== r.id)) await eject();
+  const c = r.id ? carts.find(x => x.id === r.id) : null;
+  if (r.view === "camera" && !cart) {
+    if (c && c.frames < MAXF) await load(c);
+    else if (c && c.frames > 0) { Nav.replace({view:"deck", id:c.id}); openProjector(c); }
+    else Nav.replace({view:"drawer"});
+  } else if (r.view === "deck" && !projCart) {
+    if (c && c.frames > 0) openProjector(c); else Nav.replace({view:"drawer"});
+  }
+}
+window.addEventListener("popstate", applyRoute);
+
 /* ---------------- boot ---------------- */
 (async () => {
   carts = (await DB.carts()) || [];
   renderDrawer(); setCounter(0); setWindow();
+  const r = Nav.parse();
+  if (!history.state || !history.state.s8) {
+    // Opened straight onto a screen: put the drawer underneath it so Back lands there.
+    history.replaceState({s8:0}, "", "#/");
+    if (r.view !== "drawer") history.pushState({s8:1}, "", Nav.hash(r));
+  }
+  applyRoute();
 })();
-window.__s8 = {get cart(){ return cart; }, get carts(){ return carts; }, get noCam(){ return noCam; }};
+
+/* ---------------- offline: service worker + tap to update ---------------- */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !window.claude) {
+  let wantUpdate = false;
+  const offer = w => {
+    const b = $("upd"); b.hidden = false;
+    b.onclick = () => { wantUpdate = true; click(.4); w.postMessage("skipWaiting"); };
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (wantUpdate) { wantUpdate = false; location.reload(); } });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
+      });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
+}
+window.__s8 = {get projCart(){ return projCart; }, get cart(){ return cart; }, get carts(){ return carts; }, get noCam(){ return noCam; }};
 })();
 </script>
 
